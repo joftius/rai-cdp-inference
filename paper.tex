@@ -129,6 +129,66 @@
   Gross violations will trigger corrections at the camera-ready phase.
 \end{abstract}
 
+\section{Definitions}
+\label{sec:definitions}
+
+\begin{definition}[Explanatory causal model]
+Let $f$ be a fixed prediction function with input vector $X$, and let
+$\mathcal{M}$ be a structural causal model (SCM) containing the variables
+in $X$. The explanatory causal model (ECM) $\mathcal{M}'$ augments
+$\mathcal{M}$ with a deterministic prediction node $\widehat{Y}$
+\citep[Definition~2.5]{LoftusBynumHansenCDP24}. Its parents are the
+input variables in $X$ and its structural equation is $\widehat{Y}=f(X)$.
+We write $Y^*=\widehat{Y}$ throughout.
+\end{definition}
+
+\begin{definition}[Explanatory sample and reference population]
+The reference population is the population over which we average
+predictions under each intervention. Let $P$ denote the distribution of
+an observed record $O$ in that population. The explanatory sample
+$\mathcal{D}=(O_1,\ldots,O_n)$ consists of observations drawn from $P$
+and is used to estimate the dependence curve. We use a sample held out
+from training $f$.
+\end{definition}
+
+\citet[Definition~2.6]{LoftusBynumHansenCDP24} use an explanatory dataset
+to form an empirical average of individual counterfactual predictions.
+The distinction between averaging over a distribution and averaging over
+sample rows also appears in partial dependence
+\citep[section on partial dependence plots]{molnar_imlbook}.
+
+\begin{definition}[Total dependence plot]
+Let $A$ be the feature intervened on, and let $X(a)$ be the vector of
+predictor inputs under $\mathrm{do}(A=a)$ in the ECM. Write
+$Y^*(a)=f(X(a))$ for the resulting prediction. The population total
+dependence curve is
+\begin{equation}
+  \theta(a)=\mathbb{E}\bigl[Y^*(a)\bigr],
+  \label{eq:total-dependence}
+\end{equation}
+where the expectation is over the reference population. The total
+dependence plot (TDP) displays this curve as $a$ varies. This is the
+population counterpart of the average curve in
+\citet[Definition~2.7]{LoftusBynumHansenCDP24}.
+\end{definition}
+
+If the parents $W=\operatorname{pa}(A)$ are observed and satisfy the
+back-door criterion for $(A,Y^*)$ in the ECM
+\citep{pearl1993adjustment,zhao_causal_2021}, consistency and positivity
+give
+\begin{equation}
+  \theta(a)
+  = \mathbb{E}_{W}\bigl[
+      \mathbb{E}[Y^*\mid A=a,W]
+    \bigr]
+  \label{eq:total-dependence-adjustment}
+\end{equation}
+For continuous $A$, this identity holds for almost every $a$ in the
+common conditional support.
+The causal curve reflects how downstream features respond to the
+intervention. The adjustment formula can be estimated from the
+conditional mean of $Y^*$ and the marginal distribution of $W$.
+
 \section{Electronic Submission}
 
 Submission to ICML 2027 will be entirely electronic, via a web site
@@ -386,7 +446,7 @@ column with a horizontal rule of 0.8~inches.\footnote{Multiple footnotes can
 \begin{figure}[ht]
   \vskip 0.2in
   \begin{center}
-    \centerline{\includegraphics[width=\columnwidth]{icml_numpapers}}
+    \centerline{\includegraphics[width=\columnwidth]{icml2027_template/icml_numpapers}}
     \caption{
       Historical locations and number of accepted papers for International
       Machine Learning Conferences (ICML 1993 -- ICML 2008) and International
@@ -633,8 +693,8 @@ for ethics review.
 % references without citing it in the main text, use \nocite
 \nocite{langley00}
 
-\bibliography{example_paper}
-\bibliographystyle{icml2027}
+\bibliography{references}
+\bibliographystyle{icml2027_template/icml2027}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
