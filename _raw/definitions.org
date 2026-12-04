@@ -1,0 +1,18 @@
+****** Explanatory causal model (ECM) and prediction node $\widehat{Y}=f(X)$
+Assume we have prediction model $\widehat{f}(X)$, where $X$ is a vector of features, and $\mathcal{M}$ is a Structural Causal Model (SCM) defining relations between elements of $\mathcal{M}$. If $\widehat{Y} = \widehat{f}(X)$ is an deterministic prediction of our model on vector $X$, we define Explanatory Causal Model $\mathcal{M}'$ a SCM that includes relations between elements of $X$ and $\widehat{Y}$.
+
+****** Explanatory sample and reference population
+In our work, explanatory dataset $\mathcal{D}$ will be used for the dependency plot computation. In current work, $\mathcal{D}$ will not be a part of training data for our model.
+
+Reference population represents a reshaped explanatory dataset such that sampling from it would give us the same proportion of different values (either discrete or bins for continous case) of treatment.
+
+****** Total dependence plot (TDP) and its population curve $\theta(a)$
+For a value of a treatment $A = a$, causal total dependence at a feature level $\theta(a)$ can be defined as
+
+\[
+\theta(a)
+= \mathbb{E}\bigl[\widehat{f}(X) \mid \mathrm{do}(A=a)\bigr]
+= \mathbb{E}_{W}\bigl[\mathbb{E}[Y^* \mid A=a, W]\bigr],
+\]
+
+where $W$ is set of parents of $A$ in ECM, $W = \operatorname{pa}(A)$. In this definition, averaged $\theta(a)$ doesn not depened on structural equations of $\mathcal{M}'$ downstram of treatment $A$
