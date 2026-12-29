@@ -293,18 +293,74 @@ Assume $\pi(t\mid W)>0$ almost surely for $g_B$-almost every $t$.
 Under consistency and the back-door criterion for $W$,
 integrating $\theta(t)=\psi(t)$ against $g_B$ gives $T_B=\psi_B$.
 
-% Adaptation. Use the score in 05_shared_conventions.md. For each held-out
-% row, integrate the fitted regression against g_j and add the residual
-% weighted by g_j(A)/\hat\pi(A \mid W). Average over all rows with common folds.
-% Check the score source (Kennedy et al., 2017) and the bin-specific rates.
-% Require support wherever g_j is positive for almost every W.
+\Needspace{21\baselineskip}
+\paragraph{Cross-fitted AIPW for bin averages.}
+For fixed bins $B_1,\ldots,B_J$, write $g_j=g_{B_j}$ and
+$\psi_j=\psi_{B_j}$. We use the same $K$ folds for all bins.
+For each held-out observation $i$, let $\widehat\mu_i(t)$ and
+$\widehat\pi_i(t)$ estimate $\mu(t,W_i)$ and $\pi(t\mid W_i)$,
+respectively. We fit and tune the regression and conditional
+density models using only the other folds.
+
+We specialize the influence function in
+\citet[Appendix, Lemma~2]{kennedy2019incremental} to a single
+intervention that draws $A$ from the fixed density $g_j$.
+The AIPW score and estimator for bin $j$ are
+\begin{align}
+  s_{ij} &= \int_{B_j}\widehat\mu_i(t)\,g_j(t)\,dt \notag\\
+    &\quad + \frac{g_j(A_i)}{\widehat\pi_i(A_i)}
+      \bigl[Y_i^*-\widehat\mu_i(A_i)\bigr],
+      \label{eq:bin-score}\\
+  \widehat\psi_j &= \frac{1}{n}\sum_{i=1}^n s_{ij}.
+      \label{eq:bin-aipw}
+\end{align}
+Every observation contributes its integrated prediction to every
+bin, even when $A_i$ lies outside that bin. We set the residual
+correction to zero when $g_j(A_i)=0$ and require
+$\widehat\pi_i(A_i)>0$ otherwise.
+
+\Needspace{29\baselineskip}
+We adapt the cross-fitting argument of
+\citet[Theorems~3.1 and 3.2]{chernozhukov2018dml} to the bin
+averages. Write $r_j(t,w)=g_j(t)/\pi(t\mid w)$ for the weight
+in bin $j$, with $r_j(t,w)=0$ where $g_j(t)=0$. Let $s_j(O)$
+denote the score in \eqref{eq:bin-score} with the true $\mu$ and
+$r_j$. For each fold, form $\widehat r_j$ and $\widehat s_j$ using
+$\widehat\mu$ and $\widehat\pi$ fitted on the other folds. We take
+$L^2$ norms over an independent draw from $P$ with these fits
+held fixed.
+
 \begin{theorem}[Cross-fitted AIPW for fixed bin averages]
 \label{thm:bin-aipw}
-\theoremtodo{State joint asymptotic normality of the estimators
-$\hat\psi_j$ for prespecified bins and weights. Give the integrated
-score and joint covariance. Specify the support, inverse-weight
-moment and nuisance rate conditions for these targets.}
+Let $K$, $J$ and the pairs $(B_j,g_j)_{j=1}^J$ be fixed.
+For each bin and fold, assume $\pi(t\mid W)$ and
+$\widehat\pi(t\mid W)$ are positive almost surely for
+$g_j$-almost every $t$. Assume $Y^*$ and $r_j(A,W)$ have finite
+second moments. Suppose $\widehat\mu$ and $\widehat r_j$ are
+$L^2$-consistent and satisfy
+\[
+  \begin{aligned}
+    \|\widehat\mu-\mu\|_2\,\|\widehat r_j-r_j\|_2
+      &= o_p(n^{-1/2}),\\
+    \|\widehat s_j-s_j\|_2 &= o_p(1).
+  \end{aligned}
+\]
+Let $\Sigma_{j\ell}=\operatorname{Cov}(s_j(O),s_\ell(O))$.
+If $\Sigma$ is finite with positive diagonal entries, then
+\begin{equation}
+  \sqrt n\,\bigl(\widehat\psi_j-\psi_j\bigr)_{j=1}^J
+  \xrightarrow{d} \mathcal N(0,\Sigma).
+  \label{eq:bin-limit}
+\end{equation}
+Let $\widehat\Sigma$ be the sample covariance matrix of the score
+vectors $(s_{i1},\ldots,s_{iJ})$ for $i=1,\ldots,n$. Then
+$\widehat\Sigma\xrightarrow{p}\Sigma$.
 \end{theorem}
+
+For joint inference on the bin averages, we use the covariance
+estimate $\widehat\Sigma/n$. Under the identification assumptions
+of Section~\ref{sec:identification}, we can replace $\psi_j$ by
+$T_{B_j}$ in \eqref{eq:bin-limit}.
 
 \section{Sensitivity to Hidden Confounding}
 \label{sec:sensitivity}
