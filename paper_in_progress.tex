@@ -1,0 +1,340 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{needspace}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Work Plan 01. Replace each \theoremtodo{...} with a statement and its
+% assumptions. Mark the result as cited, adapted, or new after checking sources.
+% REVIEW comments refer to existing text. TODO comments flag missing definitions.
+\definecolor{draftnote}{HTML}{884013}
+\newcommand{\theoremtodo}[1]{%
+  \leavevmode\par\nobreak\noindent
+  \textnormal{\color{draftnote}\textbf{TODO}\enspace #1}%
+}
+
+\icmltitlerunning{Uncertainty for Causal Dependence Plots}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Trustworthy Causal Explanations:\texorpdfstring{\\}{}
+    Uncertainty for Causal Dependence Plots}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{}{aff}
+  \end{icmlauthorlist}
+  \icmlaffiliation{aff}{}
+  \icmlcorrespondingauthor{}{}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+  \mbox{}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+\section{Related Work}
+\label{sec:related-work}
+
+\section{Definitions}
+\label{sec:definitions}
+
+% REVIEW: Introduce A as a component of X. The SCM may contain observed
+% covariates outside X and hidden variables. In Case 1, X = (A,M) while
+% age W is observed and affects both inputs. State that Y* is a sink.
+\begin{definition}[Explanatory causal model]
+Let $f$ be a fixed prediction function with input vector $X$, and let
+$\mathcal{M}$ be a structural causal model (SCM) containing the variables
+in $X$. The explanatory causal model (ECM) $\mathcal{M}'$ augments
+$\mathcal{M}$ with a deterministic prediction node $\widehat{Y}$
+\citep[Definition~2.5]{LoftusBynumHansenCDP24}. Its parents are the
+input variables in $X$ and its structural equation is $\widehat{Y}=f(X)$.
+We write $Y^*=\widehat{Y}$ throughout.
+\end{definition}
+
+\begin{definition}[Explanatory sample and reference population]
+The reference population is the population over which we average
+predictions under each intervention. Each observation $O$ contains
+the inputs $X$, the prediction $Y^*=f(X)$ and any additional observed
+covariates. We train $f$ on separate data and treat it as fixed.
+The explanatory sample $\mathcal{D}=(O_1,\ldots,O_n)$ consists of
+independent draws from the distribution $P$ of $O$ in the reference
+population.
+\end{definition}
+
+\citet[Definition~2.6]{LoftusBynumHansenCDP24} use an explanatory dataset
+to form an empirical average of individual counterfactual predictions.
+The distinction between averaging over a distribution and averaging over
+sample rows also appears in partial dependence
+\citep[section on partial dependence plots]{molnar_imlbook}.
+
+% REVIEW: Explain how X(a) is obtained. Replace the equation for A by a,
+% keep the unit's noise fixed, and propagate the intervention to descendants.
+% The expectation below averages over the reference population.
+\begin{definition}[Total dependence plot]
+Let $A$ be the feature intervened on, and let $X(a)$ be the vector of
+predictor inputs under $\mathrm{do}(A=a)$ in the ECM. Write
+$Y^*(a)=f(X(a))$ for the resulting prediction. The population total
+dependence curve is
+\begin{equation}
+  \theta(a)=\mathbb{E}\bigl[Y^*(a)\bigr],
+  \label{eq:total-dependence}
+\end{equation}
+where the expectation is over the reference population. The total
+dependence plot (TDP) displays this curve as $a$ varies. This is the
+population counterpart of the average curve in
+\citet[Definition~2.7]{LoftusBynumHansenCDP24}.
+\end{definition}
+
+% TODO: Define the other plots using Loftus et al. (NeurIPS 2024).
+% - Partially controlled (Def. A.1): set A = a and a second variable M = m.
+% - Natural indirect (Def. A.2): feed the observed A to f while retaining
+%   downstream inputs from the intervention A = a.
+
+\section{Identification}
+\label{sec:identification}
+
+In the ECM's directed acyclic graph (DAG), the \emph{parents}
+$\operatorname{pa}(A)$ are the nodes $V$ with an edge $V \to A$.
+The \emph{non-descendants} $\operatorname{nd}(A)$ are the nodes
+$V \ne A$ with no directed path from $A$ to $V$.
+
+Let $W$ denote the observed covariates we adjust for. Define the
+regression function $\mu(a,w)=\mathbb{E}[Y^*\mid A=a,W=w]$.
+Averaging over the reference population gives the adjustment target
+\begin{equation}
+  \psi(a) \coloneqq \mathbb{E}_W[\mu(a,W)].
+  \label{eq:total-dependence-adjustment}
+\end{equation}
+Every back-door path from $A$ to $Y^*$ starts with an arrow into
+$A$ from a parent. Thus, if all parents are observed, conditioning
+on $W=\operatorname{pa}(A)$ blocks every such path. For any $W$
+satisfying the back-door criterion, consistency and positivity imply
+$\psi(a)=\theta(a)$ \citep{pearl1993adjustment,zhao_causal_2021}.
+For continuous $A$, the equality holds for almost every $a$ in the
+common conditional support.
+If confounding remains after adjustment, $\psi(a)$ and $\theta(a)$
+can differ.
+
+\begin{theorem}[Valid adjustment sets]
+\label{thm:adjustment-sets}
+Assume that the ECM's causal DAG includes all common causes and that
+all parents of $A$ are observed. Any observed set $Z$ with
+\[
+  \operatorname{pa}(A) \subseteq Z \subseteq \operatorname{nd}(A)
+\]
+satisfies the back-door criterion for $(A,Y^*)$
+\citep[p.~268, Eq.~(10)]{pearl1993adjustment}. Under consistency and
+positivity given $Z$, we have
+\begin{equation}
+  \psi_Z(a) \coloneqq
+  \mathbb{E}_Z\bigl[\mathbb{E}[Y^* \mid A=a,Z]\bigr] = \theta(a).
+  \label{eq:adjustment-sets}
+\end{equation}
+Positivity requires $p(a\mid Z)>0$ almost surely, where $p$ is the
+conditional mass function or density of $A$. For continuous $A$,
+\eqref{eq:adjustment-sets} holds for Lebesgue-almost every such $a$.
+\end{theorem}
+
+\Needspace{15\baselineskip}
+For each observation in $\mathcal{D}$, we set $A=a$ and reset all
+descendants of $A$ except $Y^*$ to their observed values.
+As $a$ varies, the \emph{natural direct dependence plot}
+(NDDP) shows the resulting individual prediction curves and their
+average \citep[Definition~2.9]{LoftusBynumHansenCDP24}.
+
+\begin{theorem}[PDP + ICE = NDDP]
+\label{thm:direct-pdp}
+For the same model $f$, explanatory sample $\mathcal{D}$ and grid of
+values for feature $A$, the individual conditional expectation (ICE)
+curves coincide with the individual natural direct dependence curves.
+Thus the natural direct dependence plot (NDDP) is the partial
+dependence plot (PDP) with its ICE curves
+\citep[Theorem~2.10]{LoftusBynumHansenCDP24}.
+\end{theorem}
+
+% Case 3. The hidden cause affects both M and its descendant R.
+% A biased adjustment formula alone does not prove non-identification.
+\begin{theorem}[Non-identification under partial control]
+\label{thm:partial-control}
+\theoremtodo{Use Case~3 to show that two models can agree on the
+observed law, the parents of $A$ and the predictor $f$, yet yield
+different partially controlled curves $\mathbb{E}[Y^*(a,m)]$.}
+\end{theorem}
+
+% Check against Guide 3: at a = 1, the additive predictor gives J = 0
+% and the interacting predictor gives J = 0.012.
+\begin{theorem}[Interaction remainder]
+\label{thm:interaction}
+\theoremtodo{Center the total, natural direct and natural indirect curves
+at $\mathbb{E}[Y^*]$. Define the interaction $J(a)$ and derive the identity
+$\mathrm{Total}(a)=\mathrm{Direct}(a)+\mathrm{Indirect}(a)+J(a)$.}
+\end{theorem}
+
+\section{Estimation and Inference}
+\label{sec:estimation}
+
+For a discrete feature $A$, fix a finite set of levels $\mathcal{A}$.
+To estimate $\psi(a)$, we use the regression $\mu(a,w)$ and the
+propensity score $\pi(a\mid w)=P(A=a\mid W=w)$. We assume
+$\pi(a\mid W)>0$ almost surely for each $a\in\mathcal{A}$.
+
+We estimate these two nuisance functions by cross-fitting. We
+randomly split the sample into $K\geq 2$ folds and use the same
+folds for all levels. We hold out each fold in turn and fit and
+tune both models on the remaining folds. For each held-out
+observation $i$, let $\widehat\mu_i(a)$ and $\widehat\pi_i(a)>0$
+denote the resulting estimates of $\mu(a,W_i)$ and $\pi(a\mid W_i)$.
+
+We adapt the score for a binary treatment contrast in
+\citet[Definition~3.2 and Eq.~(5.3)]{chernozhukov2018dml} to estimate
+the mean at each level. The cross-fitted augmented inverse probability
+weighted (AIPW) estimator of $\psi(a)$ averages the resulting scores
+\begin{align}
+  s_i(a) &= \widehat\mu_i(a)
+    + \frac{\mathbf{1}\{A_i=a\}}{\widehat\pi_i(a)}
+      \bigl[Y_i^*-\widehat\mu_i(a)\bigr], \label{eq:discrete-score}\\
+  \widehat\psi(a) &= \frac{1}{n}\sum_{i=1}^n s_i(a).
+    \label{eq:discrete-aipw}
+\end{align}
+Every observation contributes its fitted mean at level $a$.
+Only observations with $A_i=a$ contribute the weighted residual.
+
+\Needspace{28\baselineskip}
+We adapt \citet[Theorems~3.1, 3.2 and 5.1]{chernozhukov2018dml}
+to the vector of level means. Write $s_a(O)$ for the score
+in \eqref{eq:discrete-score} with the true functions
+$\mu_a(w)=\mu(a,w)$ and $\pi_a(w)=\pi(a\mid w)$. For each fold,
+write $\widehat s_a(O)$ for the same score with $\widehat\mu_a$
+and $\widehat\pi_a$ fitted on the other folds.
+The $L^2$ norms below are over an independent draw from $P$ with
+these fits held fixed.
+
+\begin{theorem}[Cross-fitted AIPW for discrete levels]
+\label{thm:discrete-aipw}
+Let $K$ and $\mathcal A$ be fixed. For every fold and level, assume
+$\pi_a(W),\widehat\pi_a(W)\geq\epsilon$ almost surely for some
+common $\epsilon>0$. Assume both fits are $L^2$-consistent and satisfy
+\[
+  \begin{aligned}
+    \|\widehat\mu_a-\mu_a\|_2\,\|\widehat\pi_a-\pi_a\|_2
+      &= o_p(n^{-1/2}),\\
+    \|\widehat s_a-s_a\|_2 &= o_p(1).
+  \end{aligned}
+\]
+Let $\Sigma_{ab}=\operatorname{Cov}(s_a(O),s_b(O))$ for
+$a,b\in\mathcal A$. If $\Sigma$ is finite with positive diagonal
+entries, then
+\begin{equation}
+  \sqrt n\,\bigl(\widehat\psi(a)-\psi(a)\bigr)_{a\in\mathcal A}
+  \xrightarrow{d} \mathcal N(0,\Sigma).
+  \label{eq:discrete-limit}
+\end{equation}
+The sample covariance $\widehat\Sigma$ of the $n$ score vectors
+$(s_i(a))_{a\in\mathcal A}$ converges in probability to $\Sigma$.
+\end{theorem}
+
+For joint inference on the level means, we use the covariance
+estimate $\widehat\Sigma/n$. Under the identification assumptions
+of Section~\ref{sec:identification}, we can replace $\psi(a)$ by
+$\theta(a)$ in \eqref{eq:discrete-limit}.
+
+\Needspace{22\baselineskip}
+\paragraph{Fixed bin averages.}
+For continuous $A$, $P(A=a)=0$ at any fixed $a$. In a nonparametric
+model, regular $\sqrt{n}$-rate estimation of $\psi(a)$ at a single
+point is generally impossible \citep[Section~3.1]{kennedy2017continuous}.
+We therefore average the curve over an interval.
+
+Fix a bin $B$ and a density $g_B$ in advance, with $g_B$ zero outside
+$B$ and $\int_B g_B(t)\,dt=1$. We define the causal bin average
+and the adjustment target, respectively, by
+\begin{align}
+  T_B &\coloneqq \int_B \theta(t)\,g_B(t)\,dt,
+    \label{eq:causal-bin}\\
+  \psi_B &\coloneqq \mathbb{E}_W\!\left[
+    \int_B \mu(t,W)\,g_B(t)\,dt\right].
+    \label{eq:adjustment-bin}
+\end{align}
+The weights are the same for every $w$. For example, a uniform
+$g_B$ gives equal weight to subintervals of equal length, even if
+they contain different numbers of observations.
+
+Let $\pi(t\mid w)$ be the conditional density of $A$ given $W=w$.
+Assume $\pi(t\mid W)>0$ almost surely for $g_B$-almost every $t$.
+Under consistency and the back-door criterion for $W$,
+integrating $\theta(t)=\psi(t)$ against $g_B$ gives $T_B=\psi_B$.
+
+% Adaptation. Use the score in 05_shared_conventions.md. For each held-out
+% row, integrate the fitted regression against g_j and add the residual
+% weighted by g_j(A)/\hat\pi(A \mid W). Average over all rows with common folds.
+% Check the score source (Kennedy et al., 2017) and the bin-specific rates.
+% Require support wherever g_j is positive for almost every W.
+\begin{theorem}[Cross-fitted AIPW for fixed bin averages]
+\label{thm:bin-aipw}
+\theoremtodo{State joint asymptotic normality of the estimators
+$\hat\psi_j$ for prespecified bins and weights. Give the integrated
+score and joint covariance. Specify the support, inverse-weight
+moment and nuisance rate conditions for these targets.}
+\end{theorem}
+
+\section{Sensitivity to Hidden Confounding}
+\label{sec:sensitivity}
+
+\section{Experiments}
+\label{sec:experiments}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\section*{Software and Data}
+
+\ificmlshowauthors
+\section*{Acknowledgements}
+\fi
+
+\section*{AI Disclosure Statement}
+
+\section*{Impact Statement}
+
+\bibliography{references}
+\bibliographystyle{icml2027_template/icml2027}
+
+\appendix
+\onecolumn
+
+\section{Proofs}
+\label{app:proofs}
+
+\section{Additional Experimental Results}
+\label{app:additional-results}
+
+\end{document}
